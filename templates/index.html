@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sci-Fi Production Crew Dashboard</title>
+    <!-- Modern Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Outfit:wght@300;400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-base: #060813;
+            --bg-grid: rgba(0, 242, 254, 0.02);
+            --color-primary: #00f2fe;
+            --color-secondary: #9d4edd;
+            --color-accent: #ff007f;
+            --color-success: #00ff88;
+            --color-warning: #f39c12;
+            --glass-bg: rgba(10, 14, 30, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.07);
+            --glass-border-glow: rgba(0, 242, 254, 0.15);
+            --font-display: 'Orbitron', sans-serif;
+            --font-body: 'Outfit', sans-serif;
+            --font-mono: 'Share Tech Mono', monospace;
+            --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: #e2e8f0;
+            font-family: var(--font-body);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                linear-gradient(rgba(6, 8, 19, 0.95), rgba(6, 8, 19, 0.95)),
+                linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px),
+                linear-gradient(var(--bg-grid) 1px, transparent 1px);
+            background-size: 100% 100%, 25px 25px, 25px 25px;
+            position: relative;
+        }
+
+        /* Radial overlay for cyber glow */
+        body::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            left: -10%;
+            width: 60%;
+            height: 60%;
+            background: radial-gradient(circle, rgba(0, 242, 254, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            bottom: -20%;
+            right: -10%;
+            width: 60%;
+            height: 60%;
+            background: radial-gradient(circle, rgba(157, 78, 221, 0.06) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        header {
+            border-bottom: 1px solid var(--glass-border);
+            background: rgba(8, 10, 22, 0.6);
+            backdrop-filter: blur(12px);
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-logo-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-pulse {
+            width: 12px;
+            height: 12px;
+            background-color: var(--color-primary);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--color-primary);
+            animation: pulse-core 2s infinite;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #ffffff 0%, var(--color-primary) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+
+        .sys-status {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--color-success);
+            box-shadow: 0 0 6px var(--color-success);
+        }
+
+        .status-label {
+            color: #64748b;
+        }
+
+        .status-val {
+            color: #cbd5e1;
+        }
+
+        main {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Glassmorphic Panel Base */
+        .glass-panel {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            backdrop-filter: blur(20px);
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            pointer-events: none;
+        }
+
+        /* Input Control Panel */
+        .input-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            height: fit-content;
+        }
+
+        .panel-heading {
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            padding-bottom: 0.75rem;
+        }
+
+        .panel-heading-tag {
+            font-size: 0.7rem;
+            font-family: var(--font-mono);
+            background: rgba(0, 242, 254, 0.1);
+            color: var(--color-primary);
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 242, 254, 0.2);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        textarea {
+            background: rgba(6, 8, 19, 0.5);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            color: #f8fafc;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            padding: 0.75rem;
+            min-height: 120px;
+            resize: vertical;
+            transition: var(--transition-smooth);
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.15);
+        }
+
+        /* Preset Cards */
+        .suggestions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .preset-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 0.75rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            font-size: 0.85rem;
+            color: #94a3b8;
+            line-height: 1.4;
+        }
+
+        .preset-card:hover {
+            background: rgba(0, 242, 254, 0.04);
+            border-color: rgba(0, 242, 254, 0.3);
+            color: #f1f5f9;
+            transform: translateY(-2px);
+        }
+
+        /* Cyber Button */
+        .cyber-btn {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            border: none;
+            border-radius: 8px;
+            color: #060813;
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 800;
+            padding: 1rem;
+            cursor: pointer;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: var(--transition-smooth);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cyber-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -50%;
+            width: 200%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transform: skewX(-30deg);
+            transition: 0.75s;
+        }
+
+        .cyber-btn:hover::after {
+            left: 120%;
+        }
+
+        .cyber-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(0, 242, 254, 0.5), 0 0 10px rgba(157, 78, 221, 0.4);
+            color: #ffffff;
+        }
+
+        .cyber-btn:active {
+            transform: translateY(0);
+        }
+
+        .cyber-btn:disabled {
+            background: #1e293b;
+            color: #64748b;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* Agents Progress Panel */
+        .agents-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .agent-node {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(255,255,255,0.01);
+            border: 1px solid rgba(255,255,255,0.03);
+            border-radius: 12px;
+            padding: 1rem;
+            transition: var(--transition-smooth);
+            position: relative;
+        }
+
+        .agent-node.active {
+            border-color: var(--color-primary);
+            background: rgba(0, 242, 254, 0.02);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.05);
+        }
+
+        .agent-node.completed {
+            border-color: var(--color-success);
+            background: rgba(0, 255, 136, 0.01);
+        }
+
+        .agent-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            color: #94a3b8;
+            transition: var(--transition-smooth);
+            position: relative;
+        }
+
+        .agent-node.active .agent-avatar {
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+            animation: pulse-avatar 1.5s infinite alternate;
+        }
+
+        .agent-node.completed .agent-avatar {
+            border-color: var(--color-success);
+            color: var(--color-success);
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.2);
+        }
+
+        .agent-info {
+            flex-grow: 1;
+        }
+
+        .agent-title {
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #f1f5f9;
+        }
+
+        .agent-role {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        .agent-status {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .agent-node.active .agent-status {
+            color: var(--color-primary);
+        }
+
+        .agent-node.completed .agent-status {
+            color: var(--color-success);
+        }
+
+        /* Workspace & Output Section */
+        .workspace-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            min-height: 500px;
+        }
+
+        .tabs-header {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            padding-bottom: 0.5rem;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: #64748b;
+            font-family: var(--font-display);
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 0.5rem 1.25rem;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: var(--transition-smooth);
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: #cbd5e1;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .tab-btn.active {
+            color: var(--color-primary);
+            background: rgba(0, 242, 254, 0.05);
+            border-color: rgba(0, 242, 254, 0.2);
+            text-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+            flex-grow: 1;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Storyboard Styling */
+        .storyboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .storyboard-card {
+            background: rgba(16, 22, 47, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition-smooth);
+        }
+
+        .storyboard-card:hover {
+            border-color: rgba(0, 242, 254, 0.2);
+            box-shadow: 0 5px 20px rgba(0, 242, 254, 0.05);
+        }
+
+        .card-visual-viewfinder {
+            height: 180px;
+            background: linear-gradient(135deg, #10142c 0%, #05060d 100%);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            overflow: hidden;
+        }
+
+        /* Scanning HUD interface mockup */
+        .card-visual-viewfinder::before {
+            content: '';
+            position: absolute;
+            inset: 15px;
+            border: 1px solid rgba(0, 242, 254, 0.15);
+            pointer-events: none;
+            border-radius: 4px;
+        }
+
+        /* Viewfinder camera brackets */
+        .viewfinder-bracket {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border: 2px solid var(--color-primary);
+            pointer-events: none;
+        }
+        .viewfinder-bracket.tl { top: 20px; left: 20px; border-right: none; border-bottom: none; }
+        .viewfinder-bracket.tr { top: 20px; right: 20px; border-left: none; border-bottom: none; }
+        .viewfinder-bracket.bl { bottom: 20px; left: 20px; border-right: none; border-top: none; }
+        .viewfinder-bracket.br { bottom: 20px; right: 20px; border-left: none; border-top: none; }
+
+        .viewfinder-spec {
+            position: absolute;
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: rgba(0, 242, 254, 0.5);
+            pointer-events: none;
+        }
+        .spec-rec { top: 25px; left: 35px; color: var(--color-accent); font-weight: bold; display: flex; align-items: center; gap: 4px; }
+        .spec-rec::before { content: ''; display: inline-block; width: 6px; height: 6px; background-color: var(--color-accent); border-radius: 50%; animation: blink 1s infinite; }
+        .spec-cam { top: 25px; right: 35px; }
+        .spec-fps { bottom: 25px; left: 35px; }
+        .spec-iso { bottom: 25px; right: 35px; }
+
+        .viewfinder-hud-overlay {
+            font-family: var(--font-display);
+            font-size: 0.8rem;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.15);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .scene-badge {
+            position: absolute;
+            background: var(--color-primary);
+            color: #060813;
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 4px;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            letter-spacing: 1px;
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.4);
+        }
+
+        .card-details {
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            flex-grow: 1;
+        }
+
+        .scene-summary-header {
+            font-family: var(--font-display);
+            font-size: 0.8rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .scene-summary {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+            min-height: 60px;
+        }
+
+        .prompt-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            background: rgba(6, 8, 19, 0.6);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 8px;
+            padding: 0.75rem;
+            position: relative;
+        }
+
+        .prompt-title {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--color-primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.7rem;
+            font-family: var(--font-mono);
+        }
+
+        .copy-btn:hover {
+            color: var(--color-primary);
+        }
+
+        .copy-btn.copied {
+            color: var(--color-success);
+        }
+
+        .prompt-text {
+            font-family: var(--font-body);
+            font-size: 0.8rem;
+            color: #94a3b8;
+            line-height: 1.4;
+            max-height: 80px;
+            overflow-y: auto;
+            word-break: break-word;
+        }
+
+        /* Screenplay View Formatting */
+        .screenplay-container {
+            background: #111322;
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 12px;
+            padding: 2.5rem;
+            font-family: 'Share Tech Mono', Courier, monospace;
+            line-height: 1.6;
+            color: #f1f5f9;
+            overflow-y: auto;
+            max-height: 600px;
+            white-space: pre-wrap;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);
+        }
+
+        .screenplay-heading {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--color-secondary);
+            border-left: 3px solid var(--color-secondary);
+            padding-left: 0.75rem;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Empty state styling */
+        .empty-workspace-state {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            min-height: 400px;
+            color: #64748b;
+            gap: 1rem;
+            text-align: center;
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            opacity: 0.3;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .empty-title {
+            font-family: var(--font-display);
+            font-weight: 700;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Realtime Log Terminal console */
+        .terminal-panel {
+            background: #020308;
+            border: 1px solid rgba(0, 242, 254, 0.1);
+            border-radius: 12px;
+            padding: 1.25rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: rgba(0, 242, 254, 0.85);
+            height: 150px;
+            overflow-y: auto;
+            box-shadow: inset 0 0 10px rgba(0,242,254,0.1);
+        }
+
+        .terminal-panel::before {
+            content: "DIAGNOSTIC TELEMETRY LOGS";
+            display: block;
+            font-family: var(--font-display);
+            font-size: 0.65rem;
+            font-weight: bold;
+            color: var(--color-primary);
+            margin-bottom: 0.75rem;
+            letter-spacing: 1.5px;
+            border-bottom: 1px dashed rgba(0, 242, 254, 0.2);
+            padding-bottom: 4px;
+        }
+
+        .terminal-line {
+            margin-bottom: 4px;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .terminal-time {
+            color: #64748b;
+        }
+
+        .terminal-prompt {
+            color: var(--color-accent);
+        }
+
+        /* Loading progress meter overlay */
+        .progress-bar-container {
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 2px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+            box-shadow: 0 0 10px var(--color-primary);
+            transition: width 0.4s ease;
+        }
+
+        /* Animations */
+        @keyframes pulse-core {
+            0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 8px var(--color-primary); }
+            50% { transform: scale(1.2); opacity: 0.7; box-shadow: 0 0 16px var(--color-primary); }
+        }
+
+        @keyframes pulse-avatar {
+            0% { box-shadow: 0 0 5px rgba(0, 242, 254, 0.2); }
+            100% { box-shadow: 0 0 15px rgba(0, 242, 254, 0.5); }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-logo-container">
+            <div class="logo-pulse"></div>
+            <h1>Sci-Fi Production Crew</h1>
+        </div>
+        <div class="sys-status">
+            <div class="status-item">
+                <span class="status-dot"></span>
+                <span class="status-label">SYS_STATUS:</span>
+                <span class="status-val">ONLINE</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">ENGINE:</span>
+                <span class="status-val">GEMINI-2.5-FLASH</span>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Left Column: Input and Diagnostics -->
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            
+            <!-- Control Panel -->
+            <div class="glass-panel input-panel">
+                <div class="panel-heading">
+                    <span>Control Deck</span>
+                    <span class="panel-heading-tag">v2.5</span>
+                </div>
+                
+                <div class="form-group">
+                    <label for="prompt-input">Core Story Idea</label>
+                    <textarea id="prompt-input" placeholder="Enter a raw scientific concept, outline, or cinematic setup..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Suggested Presets</label>
+                    <div class="suggestions">
+                        <div class="preset-card" onclick="selectPreset(this)">
+                            "A mechanic trapped in a room with a malfunctioning, inverted gravity drive"
+                        </div>
+                        <div class="preset-card" onclick="selectPreset(this)">
+                            "A research colony on Saturn's moon Titan losing telemetry to an underwater hyper-structure"
+                        </div>
+                        <div class="preset-card" onclick="selectPreset(this)">
+                            "A cybernetic memory architect extracting a secret timeline coordinate from a dying star pilot"
+                        </div>
+                    </div>
+                </div>
+
+                <button class="cyber-btn" id="generate-btn" onclick="triggerPipeline()">
+                    <span>Orchestrate Crew</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                </button>
+
+                <div class="progress-bar-container" id="progress-container">
+                    <div class="progress-bar-fill" id="progress-fill"></div>
+                </div>
+            </div>
+
+            <!-- Agents Visualization Grid -->
+            <div class="glass-panel agents-panel">
+                <div class="panel-heading">
+                    <span>Active Agents</span>
+                    <span class="panel-heading-tag">Collaborative Flow</span>
+                </div>
+
+                <!-- Agent 1 -->
+                <div class="agent-node" id="agent-writer">
+                    <div class="agent-avatar">W</div>
+                    <div class="agent-info">
+                        <div class="agent-title">Sci-Fi Screenwriter</div>
+                        <div class="agent-role">Narrative outlining & structural scenes</div>
+                    </div>
+                    <div class="agent-status" id="status-writer">Standby</div>
+                </div>
+
+                <!-- Agent 2 -->
+                <div class="agent-node" id="agent-physicist">
+                    <div class="agent-avatar">P</div>
+                    <div class="agent-info">
+                        <div class="agent-title">Theoretical Physicist</div>
+                        <div class="agent-role">Plausibility consult & scientific realism</div>
+                    </div>
+                    <div class="agent-status" id="status-physicist">Standby</div>
+                </div>
+
+                <!-- Agent 3 -->
+                <div class="agent-node" id="agent-director">
+                    <div class="agent-avatar">V</div>
+                    <div class="agent-info">
+                        <div class="agent-title">Cinematic Director</div>
+                        <div class="agent-role">Midjourney prompt construction</div>
+                    </div>
+                    <div class="agent-status" id="status-director">Standby</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Interactive Workspace -->
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            
+            <!-- Terminal Console Logs -->
+            <div class="terminal-panel" id="terminal-log">
+                <div class="terminal-line">
+                    <span class="terminal-time">[14:14:02]</span>
+                    <span class="terminal-prompt">SYS:</span>
+                    <span>System initialized. Crew ready to receive core ideas.</span>
+                </div>
+            </div>
+
+            <!-- Main Work Desk -->
+            <div class="glass-panel workspace-panel">
+                <div class="tabs-header">
+                    <button class="tab-btn active" onclick="switchTab('tab-storyboard', this)" id="tab-storyboard-btn">Storyboard Gallery</button>
+                    <button class="tab-btn" onclick="switchTab('tab-refined', this)">Refined Screenplay</button>
+                    <button class="tab-btn" onclick="switchTab('tab-raw', this)">Raw Screenplay</button>
+                </div>
+
+                <!-- Empty state placeholder -->
+                <div id="workspace-empty" class="empty-workspace-state">
+                    <div class="empty-icon">🛸</div>
+                    <div class="empty-title">Workspace Awaiting Data</div>
+                    <p style="font-size: 0.9rem; max-width: 320px;">Provide a core idea and tap "Orchestrate Crew" to compile raw scripts, scientific consulting, and production storyboards.</p>
+                </div>
+
+                <!-- Tab: Storyboard -->
+                <div id="tab-storyboard" class="tab-content">
+                    <div class="storyboard-grid" id="storyboard-container">
+                        <!-- Storyboard cards injected dynamically -->
+                    </div>
+                </div>
+
+                <!-- Tab: Refined Screenplay -->
+                <div id="tab-refined" class="tab-content">
+                    <div class="screenplay-container" id="refined-screenplay-container">
+                        <!-- Script content loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Tab: Raw Screenplay -->
+                <div id="tab-raw" class="tab-content">
+                    <div class="screenplay-container" id="raw-screenplay-container">
+                        <!-- Script content loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Preset selector helper
+        function selectPreset(element) {
+            const cleanText = element.textContent.trim().replace(/^"|"$/g, '');
+            document.getElementById('prompt-input').value = cleanText;
+            addLog("UI", `Story template loaded: "${cleanText.substring(0, 40)}..."`);
+        }
+
+        // Tab switcher
+        function switchTab(tabId, element) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // Deactivate all tab buttons
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            // Show selected tab content and active state
+            document.getElementById(tabId).classList.add('active');
+            element.classList.add('active');
+        }
+
+        // Append high-tech timestamped logs to the simulated terminal
+        function addLog(source, message, isError = false) {
+            const terminal = document.getElementById('terminal-log');
+            const time = new Date().toTimeString().split(' ')[0];
+            
+            const line = document.createElement('div');
+            line.className = 'terminal-line';
+            if (isError) line.style.color = 'var(--color-accent)';
+            
+            line.innerHTML = `
+                <span class="terminal-time">[${time}]</span>
+                <span class="terminal-prompt" style="${isError ? 'color: var(--color-accent)' : ''}">${source}:</span>
+                <span>${message}</span>
+            `;
+            
+            terminal.appendChild(line);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        // Copy cinematic prompts helper
+        function copyPrompt(text, btnElement) {
+            navigator.clipboard.writeText(text).then(() => {
+                const originalHtml = btnElement.innerHTML;
+                btnElement.innerHTML = `
+                    <span>Copied!</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                `;
+                btnElement.classList.add('copied');
+                addLog("SYS", "Prompt copied to clipboard successfully.");
+
+                setTimeout(() => {
+                    btnElement.innerHTML = originalHtml;
+                    btnElement.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                addLog("SYS", "Copy failed: " + err, true);
+            });
+        }
+
+        // Orchestrate Web API requests to Flask server backend
+        async function triggerPipeline() {
+            const promptInput = document.getElementById('prompt-input');
+            const prompt = promptInput.value.trim();
+            const btn = document.getElementById('generate-btn');
+            const progressContainer = document.getElementById('progress-container');
+            const progressFill = document.getElementById('progress-fill');
+            const emptyState = document.getElementById('workspace-empty');
+
+            if (!prompt) {
+                alert("Please write a story idea or select a preset concept.");
+                return;
+            }
+
+            // Lock controls
+            btn.disabled = true;
+            promptInput.disabled = true;
+            progressContainer.style.display = 'block';
+            progressFill.style.style = 'width: 0%';
+            emptyState.style.display = 'none';
+
+            // Active tab back to storyboard tab
+            document.getElementById('tab-storyboard-btn').click();
+
+            // Clear previous outputs
+            document.getElementById('storyboard-container').innerHTML = '';
+            document.getElementById('refined-screenplay-container').textContent = '';
+            document.getElementById('raw-screenplay-container').textContent = '';
+
+            // Reset agent statuses
+            document.querySelectorAll('.agent-node').forEach(node => {
+                node.classList.remove('active', 'completed');
+            });
+            document.getElementById('status-writer').textContent = 'Standby';
+            document.getElementById('status-physicist').textContent = 'Standby';
+            document.getElementById('status-director').textContent = 'Standby';
+
+            addLog("SYS", "Initializing pipeline and orchestrating production agents...");
+
+            // Step 1: Writer Active
+            const agentWriter = document.getElementById('agent-writer');
+            agentWriter.classList.add('active');
+            document.getElementById('status-writer').textContent = 'Generating Outline...';
+            progressFill.style.width = '10%';
+            addLog("WRITER", "Brainstorming and writing 3-scene outline raw script...");
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ core_idea: prompt })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Failed to compile the Sci-Fi production script.");
+                }
+
+                // Stage 1 Done: Writer completes
+                progressFill.style.width = '35%';
+                agentWriter.classList.remove('active');
+                agentWriter.classList.add('completed');
+                document.getElementById('status-writer').textContent = 'Completed';
+                document.getElementById('raw-screenplay-container').textContent = data.raw_script;
+                addLog("WRITER", "Created compelling screenplay draft outline.");
+
+                // Stage 2: Physicist starts
+                const agentPhysicist = document.getElementById('agent-physicist');
+                agentPhysicist.classList.add('active');
+                document.getElementById('status-physicist').textContent = 'Consulting physics...';
+                progressFill.style.width = '55%';
+                addLog("PHYSICIST", "Fact-checking script dialogue and applying quantum & space metric structures...");
+
+                // Simulated progress lag for realistic dashboard feel
+                await new Promise(resolve => setTimeout(resolve, 800));
+
+                progressFill.style.width = '70%';
+                agentPhysicist.classList.remove('active');
+                agentPhysicist.classList.add('completed');
+                document.getElementById('status-physicist').textContent = 'Completed';
+                document.getElementById('refined-screenplay-container').textContent = data.refined_script;
+                addLog("PHYSICIST", "Upgraded raw script elements into scientifically plausible hard sci-fi dialogue.");
+
+                // Stage 3: Director starts
+                const agentDirector = document.getElementById('agent-director');
+                agentDirector.classList.add('active');
+                document.getElementById('status-director').textContent = 'Visualizing...';
+                progressFill.style.width = '85%';
+                addLog("DIRECTOR", "Parsing final screenplay to extract key frames and construct Midjourney cinematics...");
+                
+                await new Promise(resolve => setTimeout(resolve, 800));
+
+                progressFill.style.width = '100%';
+                agentDirector.classList.remove('active');
+                agentDirector.classList.add('completed');
+                document.getElementById('status-director').textContent = 'Completed';
+                addLog("DIRECTOR", "Compiled beautiful visual storyboard prompts.");
+
+                // Inject Storyboard cards
+                const storyboardContainer = document.getElementById('storyboard-container');
+                data.storyboard.forEach(scene => {
+                    const card = document.createElement('div');
+                    card.className = 'storyboard-card';
+                    card.innerHTML = `
+                        <div class="card-visual-viewfinder">
+                            <div class="viewfinder-bracket tl"></div>
+                            <div class="viewfinder-bracket tr"></div>
+                            <div class="viewfinder-bracket bl"></div>
+                            <div class="viewfinder-bracket br"></div>
+                            <div class="viewfinder-spec spec-rec">REC</div>
+                            <div class="viewfinder-spec spec-cam">4K RAW</div>
+                            <div class="viewfinder-spec spec-fps">24 FPS</div>
+                            <div class="viewfinder-spec spec-iso">ISO 400</div>
+                            <div class="viewfinder-hud-overlay">VIEWFINDER</div>
+                            <div class="scene-badge">SCENE ${scene.scene_number}</div>
+                        </div>
+                        <div class="card-details">
+                            <div>
+                                <span class="scene-summary-header">Visual Summary</span>
+                                <div class="scene-summary">${scene.visual_summary}</div>
+                            </div>
+                            <div class="prompt-container">
+                                <div class="prompt-title">
+                                    <span>Cinematic Image Prompt</span>
+                                    <button class="copy-btn" onclick="copyPrompt(\`${scene.image_prompt.replace(/`/g, '\\`').replace(/\$/g, '\\$')}\`, this)">
+                                        <span>Copy</span>
+                                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                    </button>
+                                </div>
+                                <div class="prompt-text">${scene.image_prompt}</div>
+                            </div>
+                        </div>
+                    `;
+                    storyboardContainer.appendChild(card);
+                });
+
+                addLog("SYS", "Pipeline fully completed! Review generated outputs on the workspace.");
+
+            } catch (err) {
+                addLog("ERROR", err.message, true);
+                // Reset all active nodes in error
+                document.querySelectorAll('.agent-node').forEach(node => {
+                    if (node.classList.contains('active')) {
+                        node.classList.remove('active');
+                        node.querySelector('.agent-status').textContent = 'ERROR';
+                    }
+                });
+                emptyState.style.display = 'flex';
+                emptyState.querySelector('.empty-title').textContent = "Pipeline Aborted";
+                emptyState.querySelector('p').textContent = "The generation failed: " + err.message + ". Please ensure your GEMINI_API_KEY is configured correctly.";
+            } finally {
+                // Release lock
+                btn.disabled = false;
+                promptInput.disabled = false;
+                setTimeout(() => {
+                    progressContainer.style.display = 'none';
+                }, 1000);
+            }
+        }
+    </script>
+</body>
+</html>
